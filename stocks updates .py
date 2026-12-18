@@ -30,6 +30,7 @@ def send_telegram(text):
             "chat_id": CHAT_ID,
             "text": text,
             "parse_mode": "HTML",
+            "disable_web_page_preview": True,
         },
         timeout=20,
     )
@@ -69,18 +70,4 @@ def run_once():
                     if day_high > day_low:
                         if (day_high - last_price) / (day_high - day_low) <= 0.10:
                             alerts.append(f"🚀 <b>{name}</b> near Day High (₹{day_high:,.2f})")
-                        elif (last_price - day_low) / (day_high - day_low) <= 0.10:
-                            alerts.append(f"⚠️ <b>{name}</b> near Day Low (₹{day_low:,.2f})")
-        except Exception as e:
-            print(f"Error fetching {name}: {e}")
-
-    if alerts:
-        lines.append("\n<b>⚡ VIP Alerts</b>")
-        lines.extend(alerts)
-
-    lines.append("\n<i>For informational purposes only.</i>")
-    send_telegram("\n".join(lines))
-    print("Stock update with VIP alerts sent successfully.")
-
-if __name__ == "__main__":
-    run_once()
+                        elif (last_price - day_low) / (day_high - day_
