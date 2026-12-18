@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 SEEN_FILE = "seen_articles.json"
-MAX_SEEN = 200  # Keeps the file small
+MAX_SEEN = 200
 
 if not BOT_TOKEN or not CHAT_ID:
     print("ERROR: Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID.")
