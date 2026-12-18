@@ -57,7 +57,6 @@ def run_once():
                 arrow = "🟢" if change >= 0 else "🔴"
                 lines.append(f"{arrow} <b>{name}</b>: ₹{last_price:,.2f} ({pct:+.2f}%)")
 
-                # Skip volume/breakout alerts for indices
                 if not ticker.startswith("^") and len(data) >= 5:
                     avg_vol = data["Volume"].iloc[:-1].mean()
                     last_vol = last_row["Volume"]
@@ -70,4 +69,19 @@ def run_once():
                     if day_high > day_low:
                         if (day_high - last_price) / (day_high - day_low) <= 0.10:
                             alerts.append(f"🚀 <b>{name}</b> near Day High (₹{day_high:,.2f})")
-                        elif (last_price - day_low) / (day_high - day_
+                        elif (last_price - day_low) / (day_high - day_low) <= 0.10:
+                            alerts.append(f"⚠️ <b>{name}</b> near Day Low (₹{day_low:,.2f})")
+        except Exception as e:
+            print(f"Error fetching {name}: {e}")
+
+    if alerts:
+        lines.append("\n<b>⚡ VIP Alerts</b>")
+        lines.extend(alerts)
+
+    lines.append("\n🛒 <a href='https://dudla-2.myshopify.com'>Check today's top deals at Dudla Store</a>")
+    lines.append("<i>For informational purposes only.</i>")
+    send_telegram("\n".join(lines))
+    print("Stock update with VIP alerts and store promo sent successfully.")
+
+if __name__ == "__main__":
+    run_once()
