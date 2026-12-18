@@ -84,6 +84,7 @@ def run_once():
         print("No new headlines to post. Skipping Telegram message.")
         return
 
+    lines.append("\n🛒 <a href='https://dudla-2.myshopify.com'>Check today's top deals at Dudla Store</a>")
     send_telegram("\n".join(lines))
     save_seen(seen_list)
     print(f"Sent {new_count} new headlines and updated {SEEN_FILE}.")
