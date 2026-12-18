@@ -1,1 +1,7 @@
-requirements.txt
+requests
+python-telegram-bot
+yfinance
+pandas
+beautifulsoup4
+feedparser
+reportlab
