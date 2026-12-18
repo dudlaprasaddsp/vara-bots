@@ -6,6 +6,9 @@ on:
     - cron: '30 0,7,14 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: vara-news-bot
   cancel-in-progress: false
@@ -33,3 +36,13 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.NEWS_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.NEWS_CHAT_ID }}
         run: python newfile.py
+
+      - name: Save seen_articles.json
+        run: |
+          if [ -f seen_articles.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add seen_articles.json
+            git diff --cached --quiet || git commit -m "chore: update seen_articles.json"
+            git push
+          fi
