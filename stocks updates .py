@@ -17,6 +17,9 @@ WATCHLIST = {
     "RELIANCE": "RELIANCE.NS",
     "TCS": "TCS.NS",
     "HDFCBANK": "HDFCBANK.NS",
+    "INFY": "INFY.NS",
+    "ICICIBANK": "ICICIBANK.NS",
+    "SBIN": "SBIN.NS",
 }
 
 def send_telegram(text):
@@ -39,26 +42,45 @@ def run_once():
     now_str = datetime.now(ist).strftime("%d %b %Y, %I:%M %p IST")
 
     lines = [f"📈 <b>NSE/BSE Market Snapshot</b>\n<i>{now_str}</i>\n"]
+    alerts = []
 
     for name, ticker in WATCHLIST.items():
         try:
-            data = yf.Ticker(ticker).history(period="2d")
+            data = yf.Ticker(ticker).history(period="10d")
             if len(data) >= 2:
                 prev_close = data["Close"].iloc[-2]
-                last_price = data["Close"].iloc[-1]
+                last_row = data.iloc[-1]
+                last_price = last_row["Close"]
                 change = last_price - prev_close
                 pct = (change / prev_close) * 100
                 arrow = "🟢" if change >= 0 else "🔴"
                 lines.append(f"{arrow} <b>{name}</b>: ₹{last_price:,.2f} ({pct:+.2f}%)")
-            elif len(data) == 1:
-                last_price = data["Close"].iloc[-1]
-                lines.append(f"• <b>{name}</b>: ₹{last_price:,.2f}")
+
+                # Skip volume/breakout alerts for indices
+                if not ticker.startswith("^") and len(data) >= 5:
+                    avg_vol = data["Volume"].iloc[:-1].mean()
+                    last_vol = last_row["Volume"]
+                    if avg_vol > 0 and last_vol >= 1.5 * avg_vol:
+                        ratio = last_vol / avg_vol
+                        alerts.append(f"🔥 <b>{name}</b> Volume Spike ({ratio:.1f}x avg)")
+
+                    day_high = last_row["High"]
+                    day_low = last_row["Low"]
+                    if day_high > day_low:
+                        if (day_high - last_price) / (day_high - day_low) <= 0.10:
+                            alerts.append(f"🚀 <b>{name}</b> near Day High (₹{day_high:,.2f})")
+                        elif (last_price - day_low) / (day_high - day_low) <= 0.10:
+                            alerts.append(f"⚠️ <b>{name}</b> near Day Low (₹{day_low:,.2f})")
         except Exception as e:
             print(f"Error fetching {name}: {e}")
 
+    if alerts:
+        lines.append("\n<b>⚡ VIP Alerts</b>")
+        lines.extend(alerts)
+
     lines.append("\n<i>For informational purposes only.</i>")
     send_telegram("\n".join(lines))
-    print("Stock update sent successfully.")
+    print("Stock update with VIP alerts sent successfully.")
 
 if __name__ == "__main__":
     run_once()
