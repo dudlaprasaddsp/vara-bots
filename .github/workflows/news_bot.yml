@@ -1,0 +1,35 @@
+name: Vara News Bot
+
+on:
+  schedule:
+    # Runs at 6:00 AM, 1:00 PM, and 8:00 PM IST
+    - cron: '30 0,7,14 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: vara-news-bot
+  cancel-in-progress: false
+
+jobs:
+  run-news-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run news bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.NEWS_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.NEWS_CHAT_ID }}
+        run: python newfile.py
